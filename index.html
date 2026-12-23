@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2a4a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ติวสอบ MTP" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>ติวข้อสอบอัตนัย — ผู้ช่วยนักวิชาการคอมพิวเตอร์ (เทศบาลนครมาบตาพุด)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="เปิดเมนู">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand">
+          <div class="brand-badge">MTP</div>
+          <div class="brand-text">
+            <h1>ระบบฝึกทำข้อสอบอัตนัย</h1>
+            <p>ผู้ช่วยนักวิชาการคอมพิวเตอร์ • กองยุทธศาสตร์และงบประมาณ เทศบาลนครมาบตาพุด</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" role="tablist" aria-label="โหมดการฝึก">
+          <button class="mode-btn active" data-view="practice" role="tab" aria-selected="true">ฝึกทีละข้อ</button>
+          <button class="mode-btn" data-view="sqllab" role="tab" aria-selected="false">ฐานข้อมูลจำลอง (SQL)</button>
+          <button class="mode-btn" data-view="mock" role="tab" aria-selected="false">จำลองสอบ</button>
+          <button class="mode-btn" data-view="analytics" role="tab" aria-selected="false">สรุปผล</button>
+        </div>
+
+        <button id="cheatSheetBtn" class="btn btn-outline btn-sm" title="เปิดสรุปเนื้อหาสำคัญ">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>สรุปสูตร &amp; พ.ร.บ.</span>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" title="สลับโหมดสว่าง/มืด" aria-label="สลับโหมดสว่างหรือมืด">
+          <svg id="sunIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="moonIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      <!-- Sidebar (Practice Navigation) -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <div class="progress-summary">
+            <div class="progress-summary-top">
+              <span>ความคืบหน้าทั้งหมด</span>
+              <strong id="overallProgressText">0 / 22 ข้อ</strong>
+            </div>
+            <div class="progress-bar">
+              <div id="overallProgressFill" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="avgScoreText">คะแนนเฉลี่ย: -</span>
+              <span id="bookmarkedCountText">บุ๊กมาร์ก: 0</span>
+            </div>
+          </div>
+
+          <div class="sidebar-filters">
+            <select id="categoryFilter" class="select-input" aria-label="กรองตามหมวดหมู่">
+              <option value="all">ทุกหมวดหมู่ (22 ข้อ)</option>
+            </select>
+            <div class="filter-pills">
+              <button class="pill active" data-filter="all">ทั้งหมด</button>
+              <button class="pill" data-filter="unanswered">ยังไม่ทำ</button>
+              <button class="pill" data-filter="bookmarked">บุ๊กมาร์ก</button>
+              <button class="pill" data-filter="needs-review">ควรทวน (&lt;70%)</button>
+            </div>
+          </div>
+        </div>
+
+        <nav id="questionList" class="question-list" aria-label="รายการข้อสอบ"></nav>
+
+        <div class="sidebar-footer">
+          <button id="exportNotesBtn" class="btn btn-secondary btn-full btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>ส่งออกคำตอบไว้อ่านทวน (.md)</span>
+          </button>
+        </div>
+      </aside>
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+      <!-- Content Area -->
+      <main class="content-area">
+        <!-- VIEW 1: PRACTICE MODE -->
+        <section id="practiceView" class="view-section active">
+          <div id="questionCard" class="card question-card">
+            <!-- Question Header -->
+            <div class="q-header">
+              <div class="q-badges">
+                <span id="qPartBadge" class="badge badge-part">ส่วนที่ 1</span>
+                <span id="qCategoryBadge" class="badge badge-cat">หมวดหมู่</span>
+                <span id="qTypeBadge" class="badge badge-type">อัตนัย</span>
+                <span id="qDifficultyBadge" class="badge badge-diff">ปานกลาง</span>
+              </div>
+              <div class="q-actions">
+                <button id="bookmarkBtn" class="icon-btn-labeled" title="บุ๊กมาร์กข้อนี้ไว้ทบทวน">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  <span>บุ๊กมาร์ก</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Question Title & Prompt -->
+            <div class="q-body">
+              <div class="q-number-row">
+                <span id="qNumberLabel" class="q-number">ข้อที่ 1</span>
+                <span id="qPointsLabel" class="q-points">คะแนนเต็ม 10 คะแนน</span>
+              </div>
+              <h2 id="qTitle" class="q-title"></h2>
+              <div id="qContextBox" class="q-context" style="display:none"></div>
+            </div>
+
+            <!-- Hint Accordion -->
+            <div class="hint-row">
+              <button id="toggleHintBtn" class="btn-text">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>ดูคำใบ้และโครงสร้างคำตอบ</span>
+              </button>
+              <button id="insertTemplateBtn" class="btn-text" title="แทรกโครงสร้างคำตอบอัตนัยลงในช่องพิมพ์">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                <span>แทรกโครงร่างคำตอบ</span>
+              </button>
+            </div>
+            <div id="hintBox" class="hint-box" style="display:none"></div>
+
+            <!-- Answer Editor -->
+            <div class="editor-section">
+              <div class="editor-toolbar">
+                <label for="answerInput" class="editor-label">คำตอบของคุณ</label>
+                <div class="editor-stats">
+                  <span id="saveStatus" class="save-status">บันทึกอัตโนมัติ</span>
+                  <span id="charCount">0 ตัวอักษร</span>
+                  <label class="mono-toggle">
+                    <input type="checkbox" id="monoToggle" />
+                    <span>ฟอนต์โค้ด (SQL/Excel)</span>
+                  </label>
+                </div>
+              </div>
+              <textarea
+                id="answerInput"
+                class="answer-textarea"
+                rows="8"
+                placeholder="พิมพ์คำตอบอัตนัยของคุณที่นี่... แนะนำให้แบ่งเป็นข้อๆ (1, 2, 3) หรือเขียนคำสั่งให้ครบถ้วนชัดเจน"
+              ></textarea>
+
+              <div class="editor-actions">
+                <div class="editor-actions-left">
+                  <button id="clearAnswerBtn" class="btn btn-ghost btn-sm">ล้างคำตอบ</button>
+                  <button id="openInSqlLabBtn" class="btn btn-outline btn-sm" style="display:none" title="นำคำสั่ง SQL ไปทดลองรันในฐานข้อมูลจำลอง">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                    <span>ลองรันในฐานข้อมูลจำลอง</span>
+                  </button>
+                </div>
+                <div class="editor-actions-right">
+                  <button id="checkAnswerBtn" class="btn btn-primary">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>ส่งคำตอบ &amp; ตรวจเฉลย</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grading & Model Answer Panel -->
+            <div id="feedbackPanel" class="feedback-panel" style="display:none">
+              <div class="feedback-header">
+                <div>
+                  <h3>ผลการประเมิน &amp; เฉลยมาตรฐาน</h3>
+                  <p class="feedback-subtitle">ระบบตรวจคีย์เวิร์ดเบื้องต้นให้แล้ว คุณสามารถติ๊กเกณฑ์คะแนนด้านล่างเพื่อประเมินคำตอบตัวเองให้แม่นยำขึ้น</p>
+                </div>
+                <div class="score-pill-box">
+                  <span class="score-pill-label">คะแนนที่ได้</span>
+                  <strong id="questionScoreDisplay" class="score-pill-value">0 / 10</strong>
+                </div>
+              </div>
+
+              <!-- Keyword Detection -->
+              <div class="feedback-block">
+                <div class="feedback-block-title">
+                  <span>1. การครอบคลุมคำสำคัญ (Keyword Match)</span>
+                  <span id="keywordCoverageBadge" class="mini-badge">0%</span>
+                </div>
+                <div id="keywordChips" class="keyword-chips"></div>
+              </div>
+
+              <!-- Self-Assessment Rubric -->
+              <div class="feedback-block">
+                <div class="feedback-block-title">
+                  <span>2. เกณฑ์ตรวจให้คะแนนอัตนัย (Rubric Checklist — คลิกติ๊กเพื่อปรับคะแนนได้)</span>
+                </div>
+                <div id="rubricList" class="rubric-list"></div>
+              </div>
+
+              <!-- Model Answer -->
+              <div class="feedback-block model-answer-block">
+                <div class="feedback-block-title">
+                  <span>3. แนวคำตอบมาตรฐาน (Model Answer)</span>
+                  <button id="copyModelBtn" class="btn-text btn-xs">คัดลอกเฉลย</button>
+                </div>
+                <div id="modelAnswerContent" class="model-answer-content"></div>
+              </div>
+
+              <!-- Pro Tip -->
+              <div id="proTipBox" class="pro-tip-box">
+                <div class="pro-tip-title">เทคนิคอัปคะแนนสำหรับตำแหน่งนี้</div>
+                <p id="proTipText"></p>
+              </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="q-footer-nav">
+              <button id="prevQuestionBtn" class="btn btn-outline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>ข้อก่อนหน้า</span>
+              </button>
+              <span id="navPositionText" class="nav-position">1 / 22</span>
+              <button id="nextQuestionBtn" class="btn btn-outline">
+                <span>ข้อถัดไป</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: SQL LAB (SIMULATED DATABASE) -->
+        <section id="sqllabView" class="view-section">
+          <div class="sqllab-header card">
+            <div class="sqllab-header-left">
+              <span class="badge badge-cat">Interactive SQL Playground • ฐานข้อมูลเทศบาลนครมาบตาพุด</span>
+              <h2>หน้าฐานข้อมูลจำลอง (ทดลองรันคำสั่ง SQL จริง)</h2>
+              <p>พิมพ์คำสั่ง SQL ได้ทั้ง <code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>CREATE TABLE</code> และดูผลลัพธ์จากตารางจำลองทันที (กด <strong>Ctrl + Enter</strong> เพื่อรัน)</p>
+            </div>
+            <div class="sqllab-header-actions">
+              <button id="sqlResetDbBtn" class="btn btn-outline btn-sm" title="คืนค่าข้อมูลทั้ง 4 ตารางกลับเป็นค่าเริ่มต้น">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>รีเซ็ตฐานข้อมูลเริ่มต้น</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sqllab-grid">
+            <!-- Left: Schema Explorer -->
+            <aside class="card sqllab-schema-panel">
+              <div class="sqllab-panel-head">
+                <h3>โครงสร้างตาราง (Schema)</h3>
+                <span id="sqlTableCountBadge" class="mini-badge">4 ตาราง</span>
+              </div>
+              <p class="sqllab-panel-sub">คลิกชื่อตารางเพื่อดูข้อมูลทั้งหมดในตารางนั้นทันที</p>
+              <div id="sqlSchemaList" class="sql-schema-list"></div>
+            </aside>
+
+            <!-- Right: Editor + Results -->
+            <div class="sqllab-workspace">
+              <!-- Editor Card -->
+              <div class="card sqllab-editor-card">
+                <div class="sqllab-presets-label">ตัวอย่างคำสั่งออกสอบ (คลิกเพื่อลองรัน):</div>
+                <div id="sqlPresetChips" class="sql-preset-chips"></div>
+
+                <div class="editor-toolbar" style="margin-top:12px">
+                  <label for="sqlQueryInput" class="editor-label">คำสั่ง SQL</label>
+                  <div class="editor-stats">
+                    <span>คีย์ลัด: <code>Ctrl/Cmd + Enter</code> เพื่อรัน</span>
+                  </div>
+                </div>
+                <div id="sqlQuickKeys" class="sql-quick-keys" aria-label="ปุ่มแทรกคำสั่ง SQL สำหรับหน้าจอสัมผัสและ iPad"></div>
+                <textarea
+                  id="sqlQueryInput"
+                  class="answer-textarea mono sql-textarea"
+                  rows="6"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                  placeholder="พิมพ์คำสั่ง SQL ที่นี่ เช่น SELECT * FROM citizens WHERE subdistrict = 'มาบตาพุด' AND age >= 60;"
+                ></textarea>
+
+                <div class="editor-actions">
+                  <div class="editor-actions-left">
+                    <button id="sqlClearBtn" class="btn btn-ghost btn-sm">ล้างคำสั่ง</button>
+                    <select id="sqlHistorySelect" class="select-input sql-history-select" aria-label="ประวัติคำสั่งล่าสุด">
+                      <option value="">ประวัติคำสั่งล่าสุด...</option>
+                    </select>
+                  </div>
+                  <div class="editor-actions-right">
+                    <button id="sqlRunBtn" class="btn btn-primary">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                      <span>รันคำสั่ง SQL</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Query Output Card -->
+              <div class="card sqllab-result-card">
+                <div class="sqllab-result-head">
+                  <div id="sqlStatusBanner" class="sql-status-banner info">
+                    พร้อมทำงาน — พิมพ์คำสั่ง SQL ด้านบนหรือเลือกตัวอย่างเพื่อแสดงข้อมูล
+                  </div>
+                  <button id="sqlExportCsvBtn" class="btn btn-outline btn-xs" style="display:none">ส่งออก CSV</button>
+                </div>
+
+                <div id="sqlWarningBanner" class="sql-warning-banner" style="display:none"></div>
+
+                <div id="sqlResultTableWrap" class="sql-table-wrap">
+                  <div class="sql-empty-state">ผลลัพธ์จากการรันคำสั่ง SQL จะแสดงเป็นตารางที่นี่</div>
+                </div>
+              </div>
+
+              <!-- Live Database Browser & Mini Challenges Tabs -->
+              <div class="card sqllab-bottom-card">
+                <div class="sqllab-subtabs">
+                  <button class="sqllab-subtab active" data-subtab="challenges">ภารกิจฝึกพิมพ์ SQL (5 ข้อ)</button>
+                  <button class="sqllab-subtab" data-subtab="live-tables">ดูข้อมูลสดในทุกตาราง (Live Tables)</button>
+                </div>
+
+                <div id="sqlChallengesPane" class="sqllab-subpane active">
+                  <div id="sqlChallengesList" class="sql-challenges-list"></div>
+                </div>
+
+                <div id="sqlLiveTablesPane" class="sqllab-subpane">
+                  <div id="sqlLiveTableTabs" class="sql-live-tabs"></div>
+                  <div id="sqlLiveTableContent" class="sql-table-wrap"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: MOCK EXAM MODE -->
+        <section id="mockView" class="view-section">
+          <!-- Setup Screen -->
+          <div id="mockSetupCard" class="card mock-setup-card">
+            <div class="section-intro">
+              <span class="badge badge-part">โหมดจำลองสนามสอบจริง</span>
+              <h2>จำลองการสอบข้อเขียนอัตนัย (จับเวลา)</h2>
+              <p>ระบบจะสุ่มข้อสอบคละทั้ง <strong>ส่วนที่ 1 (เทคนิคคอมพิวเตอร์/ฐานข้อมูล/เครือข่าย/ไซเบอร์)</strong> และ <strong>ส่วนที่ 2 (กฎหมายดิจิทัลและงานกองยุทธศาสตร์ฯ)</strong> โดยปิดเฉลยและคำใบ้จนกว่าคุณจะส่งกระดาษคำตอบ</p>
+            </div>
+
+            <div class="mock-config-grid">
+              <div class="config-item">
+                <label for="mockCountSelect">จำนวนข้อสอบ</label>
+                <select id="mockCountSelect" class="select-input">
+                  <option value="4">ชุดสั้น 4 ข้อ (30 นาที)</option>
+                  <option value="6" selected>ชุดมาตรฐาน 6 ข้อ (60 นาที)</option>
+                  <option value="10">ชุดจัดเต็ม 10 ข้อ (90 นาที)</option>
+                </select>
+              </div>
+              <div class="config-item">
+                <label for="mockFocusSelect">สัดส่วนเนื้อหา</label>
+                <select id="mockFocusSelect" class="select-input">
+                  <option value="balanced" selected>สมดุล (ส่วนที่ 1 + ส่วนที่ 2 คละทุกหมวด)</option>
+                  <option value="part1">เน้นส่วนที่ 1 (ฐานข้อมูล SQL, เครือข่าย, ไซเบอร์, SDLC)</option>
+                  <option value="part2">เน้นส่วนที่ 2 (พ.ร.บ. คอมฯ, PDPA, Open Data, กองยุทธศาสตร์ฯ)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mock-rules">
+              <h4>กติกาการจำลองสอบ</h4>
+              <ul>
+                <li>ระหว่างสอบจะไม่สามารถดูคำใบ้หรือเฉลยได้ เพื่อฝึกการคิดวิเคราะห์ภายใต้เวลาจำกัด</li>
+                <li>แนะนำให้แบ่งเวลาตอบทุกข้อตามโครงสร้าง <strong>เกริ่นนำ → ประเด็น 1, 2, 3 → สรุปประโยชน์ต่อเทศบาล</strong></li>
+                <li>เมื่อกดส่งข้อสอบ ระบบจะตรวจคีย์เวิร์ดอัตโนมัติและให้คุณตรวจเทียบ Rubric ทีละข้อ</li>
+              </ul>
+            </div>
+
+            <button id="startMockBtn" class="btn btn-primary btn-lg">เริ่มทำข้อสอบจำลอง</button>
+          </div>
+
+          <!-- Active Mock Exam -->
+          <div id="mockActiveArea" style="display:none">
+            <div class="mock-sticky-bar">
+              <div class="mock-sticky-left">
+                <strong>กำลังทำข้อสอบจำลอง</strong>
+                <span id="mockAnsweredCount">ตอบแล้ว 0 / 6 ข้อ</span>
+              </div>
+              <div class="mock-sticky-right">
+                <div id="mockTimer" class="mock-timer">60:00</div>
+                <button id="submitMockBtn" class="btn btn-primary btn-sm">ส่งกระดาษคำตอบ</button>
+                <button id="cancelMockBtn" class="btn btn-ghost btn-sm">ยกเลิก</button>
+              </div>
+            </div>
+            <div id="mockQuestionsContainer" class="mock-questions-container"></div>
+          </div>
+
+          <!-- Mock Exam Results -->
+          <div id="mockResultArea" style="display:none">
+            <div class="card mock-result-summary">
+              <div class="result-top">
+                <div>
+                  <span class="badge badge-cat">สรุปผลข้อสอบจำลอง</span>
+                  <h2>ผลการตรวจคำตอบเบื้องต้น</h2>
+                  <p id="mockTimeUsedText">เวลาที่ใช้: -</p>
+                </div>
+                <div class="result-score-big">
+                  <span id="mockTotalScore">0 / 60</span>
+                  <small id="mockPercentText">0%</small>
+                </div>
+              </div>
+              <p class="result-hint">ด้านล่างคือการเปรียบเทียบคำตอบของคุณกับเฉลยมาตรฐาน คุณสามารถติ๊กปรับคะแนน Rubric ในแต่ละข้อได้ คะแนนรวมจะอัปเดตทันที</p>
+              <div class="result-actions">
+                <button id="newMockBtn" class="btn btn-primary">เริ่มชุดข้อสอบใหม่</button>
+                <button id="backToPracticeBtn" class="btn btn-outline">กลับไปโหมดฝึกทีละข้อ</button>
+              </div>
+            </div>
+            <div id="mockReviewContainer" class="mock-questions-container"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: ANALYTICS / DASHBOARD -->
+        <section id="analyticsView" class="view-section">
+          <div class="card analytics-header-card">
+            <div>
+              <h2>สรุปความพร้อมก่อนเข้าห้องสอบ</h2>
+              <p>ติดตามความก้าวหน้าและประเด็นที่ควรทบทวนเพิ่มเติมแยกตามหมวดหมู่ของตำแหน่งผู้ช่วยนักวิชาการคอมพิวเตอร์</p>
+            </div>
+            <div class="analytics-header-actions">
+              <button id="exportAnalyticsBtn" class="btn btn-outline btn-sm">ส่งออกบันทึกคำตอบ (.md)</button>
+              <button id="resetProgressBtn" class="btn btn-danger-ghost btn-sm">รีเซ็ตข้อมูลทั้งหมด</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">ทำไปแล้ว</span>
+              <strong id="kpiCompleted" class="kpi-value">0 / 22</strong>
+              <span id="kpiCompletedSub" class="kpi-sub">0% ของคลังข้อสอบ</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">คะแนนเฉลี่ยรวม</span>
+              <strong id="kpiAverage" class="kpi-value">-</strong>
+              <span id="kpiAverageSub" class="kpi-sub">เป้าหมายแนะนำ ≥ 80%</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">ข้อที่ได้ ≥ 80%</span>
+              <strong id="kpiMastered" class="kpi-value">0 ข้อ</strong>
+              <span class="kpi-sub">พร้อมลงสนามสอบ</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">ข้อที่บุ๊กมาร์กไว้ทวน</span>
+              <strong id="kpiBookmarked" class="kpi-value">0 ข้อ</strong>
+              <span class="kpi-sub">ทบทวนก่อนวันสอบจริง</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-section-title">คะแนนและความคืบหน้าแยกตามหมวดหมู่</h3>
+            <div id="categoryBreakdown" class="category-breakdown"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-section-title">ข้อสอบที่แนะนำให้ทบทวนเพิ่มเติม</h3>
+            <div id="reviewRecommendations" class="review-recommendations"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Cheat Sheet Modal -->
+  <div id="cheatSheetModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="cheatSheetTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="cheatSheetTitle">คู่มือสรุปสูตร คำสั่ง และมาตราสำคัญ (Cheat Sheet)</h2>
+          <p>สรุปประเด็นออกสอบบ่อย — ผู้ช่วยนักวิชาการคอมพิวเตอร์ เทศบาลนครมาบตาพุด</p>
+        </div>
+        <button id="closeCheatSheetBtn" class="icon-btn" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-tabs" id="cheatSheetTabs"></div>
+      <div class="modal-body" id="cheatSheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./sql-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
